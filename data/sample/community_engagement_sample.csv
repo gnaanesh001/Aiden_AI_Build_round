@@ -1,0 +1,21 @@
+member_id,event_id,event_name,event_type,event_date,registered,attended,interaction_count,interaction_type,channel,duration_minutes
+M001,E001,Python Workshop,workshop,2026-01-15,true,true,5,comment,slack,90
+M002,E001,Python Workshop,workshop,2026-01-15,true,true,3,reaction,slack,90
+M003,E001,Python Workshop,workshop,2026-01-15,true,false,0,,,
+M001,E002,Monthly Meetup,meetup,2026-01-22,true,true,8,post,discord,120
+M004,E002,Monthly Meetup,meetup,2026-01-22,true,true,2,comment,discord,120
+M002,E002,Monthly Meetup,meetup,2026-01-22,true,false,0,,,
+M005,E003,Code Review Session,workshop,2026-02-05,true,true,12,comment,slack,60
+M001,E003,Code Review Session,workshop,2026-02-05,true,true,7,post,slack,60
+M003,E003,Code Review Session,workshop,2026-02-05,true,true,4,reaction,slack,60
+M006,E004,Community AMA,meetup,2026-02-12,true,true,15,message,discord,90
+M002,E004,Community AMA,meetup,2026-02-12,true,true,6,comment,discord,90
+M004,E004,Community AMA,meetup,2026-02-12,true,true,3,reaction,discord,90
+M007,E004,Community AMA,meetup,2026-02-12,true,false,0,,,
+M001,E005,Hackathon Kickoff,hackathon,2026-02-20,true,true,20,post,slack,180
+M005,E005,Hackathon Kickoff,hackathon,2026-02-20,true,true,18,comment,slack,180
+M003,E005,Hackathon Kickoff,hackathon,2026-02-20,true,true,10,comment,slack,180
+M008,E005,Hackathon Kickoff,hackathon,2026-02-20,true,false,0,,,
+M002,E006,Weekly Standup,standup,2026-03-01,true,true,2,message,slack,30
+M004,E006,Weekly Standup,standup,2026-03-01,true,true,1,reaction,slack,30
+M001,E006,Weekly Standup,standup,2026-03-01,true,true,4,comment,slack,30

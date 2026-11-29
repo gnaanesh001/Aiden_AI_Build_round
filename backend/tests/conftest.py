@@ -1,0 +1,13 @@
+"""Shared test fixtures and configuration."""
+
+from __future__ import annotations
+
+import pytest
+from app.main import app
+from fastapi.testclient import TestClient
+
+
+@pytest.fixture()
+def client() -> TestClient:
+    """FastAPI test client for integration tests."""
+    return TestClient(app)

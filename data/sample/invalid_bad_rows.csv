@@ -1,0 +1,8 @@
+member_id,event_id,event_date,attended,interaction_count
+M001,E001,2026-01-15,true,5
+M002,E001,not-a-date,true,3
+M003,E001,2026-01-15,true,-1
+,E002,2026-01-22,true,2
+M005,E002,2099-12-31,true,8
+M006,E002,2026-01-22,maybe,abc
+M007,E003,2026-02-05,true,4
