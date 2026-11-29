@@ -7,15 +7,17 @@ Run directly via:
 from __future__ import annotations
 
 import sys
+
 from app.core.config import get_settings
 from app.recommendations.llm.gemini_client import GeminiClient
-from app.recommendations.llm.schemas import LLMOutputPayload
 
 
 def main() -> None:
     settings = get_settings()
     if not settings.GEMINI_API_KEY:
-        print("[SKIP] GEMINI_API_KEY is not set. Smoke test skipped (app will use rule-based fallback).")
+        print(
+            "[SKIP] GEMINI_API_KEY is not set. Smoke test skipped (app will use rule-based fallback)."
+        )
         sys.exit(0)
 
     print(f"Testing Gemini API with primary model: {settings.GEMINI_MODEL}...")

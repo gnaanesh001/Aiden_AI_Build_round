@@ -26,10 +26,16 @@ from app.analysis.segmentation import compute_member_segments
 from app.analysis.statistics import compute_metric_stats
 from app.analysis.trends import compute_weekly_time_series
 from app.api.errors import NotFoundError
+from app.cache.keys import build_analysis_cache_key
+from app.cache.memory import get_cache
+from app.core.config import get_settings
+from app.core.logging import get_logger
 from app.db.models import EngagementRecord
 from app.db.repositories import DatasetRepository
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
+logger = get_logger("analysis_service")
 
 
 class AnalysisService:
@@ -38,14 +44,35 @@ class AnalysisService:
     def __init__(self, session: Session) -> None:
         self.session = session
         self.repo = DatasetRepository(session)
+        self.cache = get_cache()
+        self.settings = get_settings()
 
-    def analyze_dataset(self, dataset_id: str) -> AnalysisResponse:
-        """Fetch records from SQLite into pandas and run pure analysis functions."""
+    def analyze_dataset(
+        self, dataset_id: str, refresh: bool = False
+    ) -> tuple[AnalysisResponse, bool]:
+        """Fetch records from SQLite into pandas and run pure analysis functions.
+
+        Returns:
+            tuple[AnalysisResponse, was_cached: bool]
+        """
         start_time = time.perf_counter()
 
         dataset = self.repo.get_by_id(dataset_id)
         if dataset is None:
             raise NotFoundError("Dataset", dataset_id)
+
+        cache_key = build_analysis_cache_key(dataset.content_sha256, analysis_version="1.0.0")
+
+        # Check cache if refresh is not forced
+        if not refresh:
+            cached_data = self.cache.get(cache_key)
+            if cached_data is not None:
+                duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
+                # Clone cached response with updated runtime duration and cached flag
+                resp = AnalysisResponse.model_validate(cached_data)
+                resp.meta.duration_ms = duration_ms
+                resp.meta.cached = True
+                return resp, True
 
         # Select only needed columns for speed and lower memory usage
         stmt = select(
@@ -185,7 +212,7 @@ class AnalysisService:
             cached=False,
         )
 
-        return AnalysisResponse(
+        response_obj = AnalysisResponse(
             meta=meta,
             statistics=statistics_block,
             breakdowns=breakdowns,
@@ -193,3 +220,9 @@ class AnalysisService:
             segments=segment_block,
             anomalies=anomalies,
         )
+
+        # Store in cache
+        self.cache.set(
+            cache_key, response_obj.model_dump(), ttl_seconds=self.settings.CACHE_TTL_SECONDS
+        )
+        return response_obj, False

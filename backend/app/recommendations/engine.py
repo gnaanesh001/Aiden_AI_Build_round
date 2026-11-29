@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Literal
 
 from app.analysis.service import AnalysisService
+from app.cache.keys import build_recommendations_cache_key
+from app.cache.memory import get_cache
 from app.core.config import get_settings
 from app.core.logging import get_logger
 from app.recommendations.llm.base import LLMClient
@@ -46,6 +48,7 @@ class RecommendationEngine:
         self.session = session
         self.analysis_service = AnalysisService(session)
         self.settings = get_settings()
+        self.cache = get_cache()
 
         if llm_client is not None:
             self.llm_client = llm_client
@@ -62,15 +65,36 @@ class RecommendationEngine:
         self,
         dataset_id: str,
         engine: Literal["ai", "rules"] = "ai",
-    ) -> RecommendationsResponse:
+        refresh: bool = False,
+    ) -> tuple[RecommendationsResponse, bool]:
         """Execute the recommendation pipeline:
 
         Statistics ground -> Rules candidate -> LLM reasons -> Validator verifies -> Repair/Fallback backstops.
         """
         start_time = time.perf_counter()
 
+        dataset = getattr(self.analysis_service, "repo", None)
+        dataset_obj = dataset.get_by_id(dataset_id) if dataset else None
+        content_sha256 = dataset_obj.content_sha256 if dataset_obj else "unknown"
+
+        cache_key = build_recommendations_cache_key(
+            content_sha256=content_sha256,
+            engine=engine,
+            prompt_version=self.settings.PROMPT_VERSION,
+            model=self.settings.GEMINI_MODEL if engine == "ai" else "rules",
+        )
+
+        if not refresh:
+            cached_data = self.cache.get(cache_key)
+            if cached_data is not None:
+                duration_ms = round((time.perf_counter() - start_time) * 1000, 2)
+                resp = RecommendationsResponse.model_validate(cached_data)
+                resp.meta["duration_ms"] = duration_ms
+                resp.meta["cached"] = True
+                return resp, True
+
         # 1. Deterministic Analysis
-        analysis = self.analysis_service.analyze_dataset(dataset_id)
+        analysis, _ = self.analysis_service.analyze_dataset(dataset_id, refresh=refresh)
 
         # 2. Extract Signals
         signals = extract_signals(analysis)
@@ -101,7 +125,7 @@ class RecommendationEngine:
                 f"Based on {analysis.meta.rows} records across {analysis.segments.total_members} community members, "
                 f"our rule engine identified {len(rule_candidates)} targeted improvement strategies."
             )
-            return RecommendationsResponse(
+            resp_rules = RecommendationsResponse(
                 meta={
                     "dataset_id": dataset_id,
                     "generated_at": datetime.datetime.now(datetime.UTC).isoformat(),
@@ -114,6 +138,10 @@ class RecommendationEngine:
                 executive_summary=exec_summary,
                 recommendations=rule_candidates,
             )
+            self.cache.set(
+                cache_key, resp_rules.model_dump(), ttl_seconds=self.settings.CACHE_TTL_SECONDS
+            )
+            return resp_rules, False
 
         # 4. Gemini Primary Generation Path
         system_tmpl, user_tmpl = load_prompt_templates(self.settings.PROMPT_VERSION)
@@ -225,7 +253,7 @@ class RecommendationEngine:
             validation={"accepted": len(final_recommendations), "attempts": attempts},
         )
 
-        return RecommendationsResponse(
+        resp_final = RecommendationsResponse(
             meta={
                 "dataset_id": dataset_id,
                 "generated_at": datetime.datetime.now(datetime.UTC).isoformat(),
@@ -238,3 +266,13 @@ class RecommendationEngine:
             executive_summary=exec_summary,
             recommendations=final_recommendations,
         )
+
+        # Cache successful AI or transient fallbacks with short TTL
+        ttl = (
+            self.settings.CACHE_TTL_SECONDS
+            if llm_status == "ok"
+            else self.settings.CACHE_TRANSIENT_TTL_SECONDS
+        )
+        self.cache.set(cache_key, resp_final.model_dump(), ttl_seconds=ttl)
+
+        return resp_final, False

@@ -28,6 +28,7 @@ def get_recommendations(
     dataset_id: str,
     response: Response,
     engine: Literal["ai", "rules"] = Query("rules", description="Engine mode: 'ai' or 'rules'"),
+    refresh: bool = Query(False, description="Bypass cache and force recalculation"),
     service: RecommendationEngine = Depends(get_recommendation_engine),
 ) -> RecommendationsResponse:
     """Generate actionable, grounded recommendations based on dataset analysis.
@@ -35,6 +36,10 @@ def get_recommendations(
     Always guarantees >= 3 recommendations with concrete evidence, action steps,
     and expected impacts.
     """
-    recs = service.generate_recommendations(dataset_id=dataset_id, engine=engine)
-    response.headers["X-Cache"] = "MISS"
+    recs, was_cached = service.generate_recommendations(
+        dataset_id=dataset_id,
+        engine=engine,
+        refresh=refresh,
+    )
+    response.headers["X-Cache"] = "HIT" if was_cached else "MISS"
     return recs

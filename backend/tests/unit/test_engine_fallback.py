@@ -20,14 +20,16 @@ def test_state_machine_with_valid_llm(monkeypatch: pytest.MonkeyPatch) -> None:
         def __init__(self, session):
             pass
 
-        def analyze_dataset(self, dataset_id: str):
-            return mock_analysis
+        def analyze_dataset(self, dataset_id: str, refresh: bool = False):
+            return mock_analysis, False
 
     engine = RecommendationEngine(session=None, llm_client=fake_client)  # type: ignore
     engine.analysis_service = MockAnalysisService(None)  # type: ignore
-    engine.settings.GEMINI_API_KEY = "test-key"  # Pretend key exists
+    engine.settings.GEMINI_API_KEY = "test-key"
+    engine.cache.clear()  # Pretend key exists
+    engine.cache.clear()
 
-    res = engine.generate_recommendations("dataset-123", engine="ai")
+    res, _ = engine.generate_recommendations("dataset-123", engine="ai")
 
     assert res.ai.status == "ok"
     assert res.meta["recommendation_count"] >= 3
@@ -66,14 +68,15 @@ def test_state_machine_with_hallucinated_evidence_repair(monkeypatch: pytest.Mon
         def __init__(self, session):
             pass
 
-        def analyze_dataset(self, dataset_id: str):
-            return mock_analysis
+        def analyze_dataset(self, dataset_id: str, refresh: bool = False):
+            return mock_analysis, False
 
     engine = RecommendationEngine(session=None, llm_client=fake_client)  # type: ignore
     engine.analysis_service = MockAnalysisService(None)  # type: ignore
     engine.settings.GEMINI_API_KEY = "test-key"
+    engine.cache.clear()
 
-    res = engine.generate_recommendations("dataset-123", engine="ai")
+    res, _ = engine.generate_recommendations("dataset-123", engine="ai")
 
     # Since repair also returned bad_payload, fallback triggers to ensure >= 3 recommendations
     assert res.ai.status == "partial_fallback"
@@ -91,14 +94,15 @@ def test_state_machine_llm_exception_full_fallback() -> None:
         def __init__(self, session):
             pass
 
-        def analyze_dataset(self, dataset_id: str):
-            return mock_analysis
+        def analyze_dataset(self, dataset_id: str, refresh: bool = False):
+            return mock_analysis, False
 
     engine = RecommendationEngine(session=None, llm_client=fake_client)  # type: ignore
     engine.analysis_service = MockAnalysisService(None)  # type: ignore
     engine.settings.GEMINI_API_KEY = "test-key"
+    engine.cache.clear()
 
-    res = engine.generate_recommendations("dataset-123", engine="ai")
+    res, _ = engine.generate_recommendations("dataset-123", engine="ai")
 
     assert res.ai.status == "fallback"
     assert "503" in (res.ai.fallback_reason or "")
