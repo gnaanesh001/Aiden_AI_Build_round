@@ -1,17 +1,19 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Upload, Trash2, Database, AlertTriangle, Layers, Calendar, Sparkles } from 'lucide-react';
+import { Upload, Trash2, Database, AlertTriangle, Layers, Calendar, Sparkles, RefreshCw } from 'lucide-react';
 import { fetchDatasets, fetchAnalysis, fetchRecommendations, deleteDataset } from './api';
 import { KPICard } from './components/KPICard';
 import { TrendChart } from './components/TrendChart';
 import { AttendanceBarChart } from './components/AttendanceBarChart';
 import { SegmentDonutChart } from './components/SegmentDonutChart';
 import { RecommendationCard } from './components/RecommendationCard';
+import { AIStatusBadge } from './components/AIStatusBadge';
 import { UploadModal } from './components/UploadModal';
 
 export function App() {
   const queryClient = useQueryClient();
   const [selectedDatasetId, setSelectedDatasetId] = useState<string | null>(null);
+  const [engineMode, setEngineMode] = useState<'ai' | 'rules'>('ai');
   const [isUploadOpen, setIsUploadOpen] = useState(false);
 
   // 1. Fetch datasets
@@ -39,9 +41,10 @@ export function App() {
   const {
     data: recsData,
     isLoading: loadingRecs,
+    refetch: refetchRecs,
   } = useQuery({
-    queryKey: ['recommendations', currentDatasetId],
-    queryFn: () => fetchRecommendations(currentDatasetId!, 'rules'),
+    queryKey: ['recommendations', currentDatasetId, engineMode],
+    queryFn: () => fetchRecommendations(currentDatasetId!, engineMode),
     enabled: Boolean(currentDatasetId),
   });
 
@@ -259,17 +262,43 @@ export function App() {
                     <div>
                       <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
                         <Sparkles size={18} className="text-brand-600" />
-                        Engagement Improvement Recommendations
+                        Community Recommendations
                       </h2>
                       <p className="text-xs text-slate-500">
                         Targeted community optimization strategies derived from engagement statistics
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs">
-                      <span className="bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium border border-slate-200">
-                        {recsData?.recommendations.length || 0} Recommendations Available
-                      </span>
+                    <div className="flex items-center gap-3">
+                      {recsData?.ai && <AIStatusBadge ai={recsData.ai} />}
+
+                      {/* Engine Mode Toggle */}
+                      <div className="bg-slate-100 p-0.5 rounded-lg border border-slate-200 flex text-xs font-semibold">
+                        <button
+                          onClick={() => setEngineMode('ai')}
+                          className={`px-3 py-1 rounded-md transition-colors ${
+                            engineMode === 'ai' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                          }`}
+                        >
+                          Gemini AI
+                        </button>
+                        <button
+                          onClick={() => setEngineMode('rules')}
+                          className={`px-3 py-1 rounded-md transition-colors ${
+                            engineMode === 'rules' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                          }`}
+                        >
+                          Rules Only
+                        </button>
+                      </div>
+
+                      <button
+                        onClick={() => refetchRecs()}
+                        className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
+                        title="Regenerate recommendations"
+                      >
+                        <RefreshCw size={14} className={loadingRecs ? 'animate-spin' : ''} />
+                      </button>
                     </div>
                   </div>
 

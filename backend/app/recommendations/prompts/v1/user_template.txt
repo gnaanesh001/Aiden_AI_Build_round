@@ -1,0 +1,17 @@
+Below are the extracted engagement signals and candidate findings for a community dataset:
+
+DATASET CONTEXT:
+- Total Analyzed Records: {row_count}
+- Total Active Members: {member_count}
+- Date Range: {date_range}
+
+SIGNALS:
+{signals_json}
+
+CANDIDATE FINDINGS (Baseline rules for reference):
+{candidate_findings_json}
+
+INSTRUCTIONS:
+Produce:
+1. An executive_summary (3-4 concise, professional sentences summarizing the community's health).
+2. 4 to 6 prioritized recommendations that address key opportunities (retention, scheduling, format improvements, or onboarding). Every recommendation MUST cite the exact signal_ids from which it is derived.
