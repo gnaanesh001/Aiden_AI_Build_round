@@ -9,7 +9,7 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import datasets, health
+from app.api import analysis, datasets, health
 from app.api.errors import register_error_handlers
 from app.core.config import get_settings
 from app.core.logging import generate_request_id, request_id_var, setup_logging
@@ -55,3 +55,4 @@ register_error_handlers(app)
 # --- Routers ---
 app.include_router(health.router, prefix="/api")
 app.include_router(datasets.router, prefix="/api")
+app.include_router(analysis.router, prefix="/api")
