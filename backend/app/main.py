@@ -9,13 +9,17 @@ from __future__ import annotations
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import health
+from app.api import datasets, health
 from app.api.errors import register_error_handlers
 from app.core.config import get_settings
 from app.core.logging import generate_request_id, request_id_var, setup_logging
+from app.db import init_db
 
 settings = get_settings()
 setup_logging(settings.LOG_LEVEL)
+
+# Ensure DB tables exist on application startup
+init_db()
 
 app = FastAPI(
     title=settings.APP_NAME,
@@ -50,3 +54,4 @@ register_error_handlers(app)
 
 # --- Routers ---
 app.include_router(health.router, prefix="/api")
+app.include_router(datasets.router, prefix="/api")
