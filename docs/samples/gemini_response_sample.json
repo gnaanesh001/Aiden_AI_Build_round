@@ -1,0 +1,110 @@
+{
+  "meta": {
+    "dataset_id": "7d56835e-88eb-47ef-bd5a-6a725c1396cb",
+    "generated_at": "2026-11-29T20:30:02.208017+00:00",
+    "duration_ms": 25.92,
+    "cached": false,
+    "recommendation_count": 3,
+    "engine": "rules"
+  },
+  "ai": {
+    "status": "not_configured",
+    "provider": "gemini",
+    "model_used": null,
+    "prompt_version": "v1",
+    "latency_ms": 25.92,
+    "attempts": 1,
+    "tokens_in": null,
+    "tokens_out": null,
+    "fallback_reason": "No GEMINI_API_KEY configured",
+    "validation": {
+      "accepted": 3,
+      "rejected": 0,
+      "reasons": []
+    }
+  },
+  "executive_summary": "Based on 8 records across 4 community members, our rule engine identified 3 targeted improvement strategies.",
+  "recommendations": [
+    {
+      "id": "REC_DATA_QUALITY",
+      "title": "Expand data collection window for reliable statistical patterns",
+      "category": "data_quality",
+      "priority": "high",
+      "confidence": 0.9,
+      "confidence_reason": "Dataset sample size is thin.",
+      "rationale": "Dataset contains only 8 rows across 3 weeks, limiting trend statistical confidence.",
+      "evidence": [
+        {
+          "signal_id": "S21",
+          "value_as_cited": 8.0
+        },
+        {
+          "signal_id": "S22",
+          "value_as_cited": 3.0
+        }
+      ],
+      "action_steps": [
+        "Continue recording event attendance for at least 4 full calendar weeks",
+        "Ensure all virtual meetups and messaging channels are logging interaction counts",
+        "Re-run engagement analysis after gathering at least 50 member touchpoints"
+      ],
+      "expected_impact": "High-confidence trend detection and reliable predictive modeling",
+      "success_metric": "Dataset reaches >= 4 weeks and >= 50 engagement rows",
+      "source": "rule"
+    },
+    {
+      "id": "REC_HIGH_CONCENTRATION",
+      "title": "Diversify community contributions to reduce dependency on power users",
+      "category": "growth",
+      "priority": "medium",
+      "confidence": 0.82,
+      "confidence_reason": "High concentration risks community burnout and single-point-of-failure.",
+      "rationale": "The top 10% of members produce 62.1% of all interactions (Gini: 0.42).",
+      "evidence": [
+        {
+          "signal_id": "S07",
+          "value_as_cited": 0.6207
+        },
+        {
+          "signal_id": "S06",
+          "value_as_cited": 0.4224
+        }
+      ],
+      "action_steps": [
+        "Create 'Beginner-Friendly' or 'First-Time Contributor' channels and threads",
+        "Pair quiet Regular members with Champions for collaborative projects",
+        "Spotlight contributions from newer members in weekly community roundups"
+      ],
+      "expected_impact": "Broader organic participation and reduced reliance on power users",
+      "success_metric": "Top 10% contribution share drops below 50% without lowering overall volume",
+      "source": "rule"
+    },
+    {
+      "id": "REC_WORST_EVENT_TYPE",
+      "title": "Rethink format and scheduling for 'standup' events",
+      "category": "optimization",
+      "priority": "medium",
+      "confidence": 0.8,
+      "confidence_reason": "Significant 66.7% gap between best and worst event categories.",
+      "rationale": "'standup' events lag other formats with a 66.7% lower attendance rate.",
+      "evidence": [
+        {
+          "signal_id": "S12",
+          "value_as_cited": "standup"
+        },
+        {
+          "signal_id": "S15",
+          "value_as_cited": 0.6667
+        }
+      ],
+      "action_steps": [
+        "Survey attendees who RSVPed for 'standup' on why they did not attend",
+        "Test shortening 'standup' duration or switching from lecture to interactive format",
+        "Co-host the next 'standup' session with a recognized community Champion"
+      ],
+      "expected_impact": "Close the attendance gap across formats by 10 percentage points",
+      "success_metric": "Attendance rate for 'standup' reaches within 10% of overall mean",
+      "source": "rule"
+    }
+  ]
+}
