@@ -113,3 +113,5 @@ export interface AnalysisResponse {
   segments: SegmentBlock;
   anomalies: AnomalyItem[];
 }
+import './recommendations';
+export * from './recommendations';

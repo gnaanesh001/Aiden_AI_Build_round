@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Upload, Trash2, Database, AlertTriangle, Layers, Calendar } from 'lucide-react';
-import { fetchDatasets, fetchAnalysis, deleteDataset } from './api';
+import { Upload, Trash2, Database, AlertTriangle, Layers, Calendar, Sparkles } from 'lucide-react';
+import { fetchDatasets, fetchAnalysis, fetchRecommendations, deleteDataset } from './api';
 import { KPICard } from './components/KPICard';
 import { TrendChart } from './components/TrendChart';
 import { AttendanceBarChart } from './components/AttendanceBarChart';
 import { SegmentDonutChart } from './components/SegmentDonutChart';
+import { RecommendationCard } from './components/RecommendationCard';
 import { UploadModal } from './components/UploadModal';
 
 export function App() {
@@ -31,6 +32,16 @@ export function App() {
   } = useQuery({
     queryKey: ['analysis', currentDatasetId],
     queryFn: () => fetchAnalysis(currentDatasetId!),
+    enabled: Boolean(currentDatasetId),
+  });
+
+  // 3. Fetch recommendations for current dataset
+  const {
+    data: recsData,
+    isLoading: loadingRecs,
+  } = useQuery({
+    queryKey: ['recommendations', currentDatasetId],
+    queryFn: () => fetchRecommendations(currentDatasetId!, 'rules'),
     enabled: Boolean(currentDatasetId),
   });
 
@@ -241,6 +252,48 @@ export function App() {
                     )}
                   </div>
                 )}
+
+                {/* 4. Recommendations Section [SHOULD 3] */}
+                <div className="pt-6 border-t border-slate-200">
+                  <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                      <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+                        <Sparkles size={18} className="text-brand-600" />
+                        Engagement Improvement Recommendations
+                      </h2>
+                      <p className="text-xs text-slate-500">
+                        Targeted community optimization strategies derived from engagement statistics
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-medium border border-slate-200">
+                        {recsData?.recommendations.length || 0} Recommendations Available
+                      </span>
+                    </div>
+                  </div>
+
+                  {recsData?.executive_summary && (
+                    <div className="bg-brand-50 border border-brand-100 rounded-xl p-4 mb-6 text-xs text-brand-900 leading-relaxed font-medium">
+                      <span className="font-bold text-brand-700">Executive Summary: </span>
+                      {recsData.executive_summary}
+                    </div>
+                  )}
+
+                  {loadingRecs ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-pulse">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="h-44 bg-slate-200 rounded-xl" />
+                      ))}
+                    </div>
+                  ) : recsData?.recommendations ? (
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      {recsData.recommendations.map((item) => (
+                        <RecommendationCard key={item.id} item={item} />
+                      ))}
+                    </div>
+                  ) : null}
+                </div>
               </div>
             ) : null}
           </div>

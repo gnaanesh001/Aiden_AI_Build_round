@@ -36,3 +36,16 @@ export async function fetchAnalysis(datasetId: string): Promise<AnalysisResponse
   }
   return res.json();
 }
+import { RecommendationsResponse } from '../types';
+
+export async function fetchRecommendations(
+  datasetId: string,
+  engine: 'ai' | 'rules' = 'rules'
+): Promise<RecommendationsResponse> {
+  const res = await fetch(`/api/datasets/${datasetId}/recommendations?engine=${engine}`);
+  if (!res.ok) {
+    const data = await res.json();
+    throw new Error(data.error?.message || 'Failed to fetch recommendations');
+  }
+  return res.json();
+}
