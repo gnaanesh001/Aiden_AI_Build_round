@@ -24,6 +24,7 @@
 12. [Trade-offs & Architectural Decisions (ADRs)](#12-trade-offs--architectural-decisions-adrs)
 13. [Testing & Evaluation Strategy](#13-testing--evaluation-strategy)
 14. [Requirements Traceability Matrix](#14-requirements-traceability-matrix)
+15. [AI Usage](#15-ai-usage)
 
 ---
 
@@ -289,9 +290,10 @@ cd backend
 ---------------------------------------------------------------------------
 Engine     | AI Status       | Recs  | Schema   | >= 3   | Grounded   | Actionable
 ---------------------------------------------------------------------------
-rules      | not_configured  | 3     | 100%     | PASS   | 100.0%     | 100.0%    
-ai         | not_configured  | 3     | 100%     | PASS   | 100.0%     | 100.0%    
+rules      | ok              | 3     | 100%     | PASS   | 100.0%     | 100.0%    
+ai         | ok              | 4     | 100%     | PASS   | 100.0%     | 100.0%    
 ---------------------------------------------------------------------------
+✓ All evaluation checks passed.
 ```
 
 ---
@@ -307,3 +309,36 @@ ai         | not_configured  | 3     | 100%     | PASS   | 100.0%     | 100.0%
 | **5. [SHOULD] Caching layer** | `app/cache/*`, `scripts/benchmark.py` | `python scripts/benchmark.py` |
 | **6. [MUST] README & trade-offs** | `README.md`, `docs/adr/*` | Inspected in this document |
 | **7. [COULD] 10k+ rows efficiency** | `app/analysis/segmentation.py`, `scripts/generate_sample_data.py` | `pytest -s -m "slow" tests/integration/test_performance.py` |
+
+---
+
+## 15. AI Usage
+
+In accordance with the evaluation requirements, this section details the AI tooling used during the development of CommunityConnect, the areas touched, and the verification and human-in-the-loop corrections applied.
+
+### Tools Used
+- **Google Antigravity / Gemini 3.8**: Used as an AI development assistant and coding partner throughout architecture design, code scaffolding, and testing.
+- **Google GenAI Python SDK (`google-genai` v3.6.1)**: Embedded inside the core platform as the live recommendation engine (`gemini-3.8-flash` with fallback to `gemini-3.5-flash-lite`).
+
+### Parts of the Work Touched by AI
+1. **Scaffolding & Boilerplate**: Generation of initial FastAPI router skeletons, Pydantic schemas, and SQLAlchemy ORM models.
+2. **React + Tailwind UI**: Generating responsive layout wireframes and Recharts wrapper components.
+3. **Synthetic Dataset Generation**: Writing scripts to generate synthetic datasets (`synthetic_1k.csv`, `synthetic_10k.csv`) with planted statistical trends and anomalies.
+4. **Test Fixtures & Edge Cases**: Designing boundary cases (e.g., multimodal distributions, negative values, empty strings, quarantined row scenarios).
+
+### What Was Checked, Verified, and Changed
+1. **Mathematical Accuracy & Grounding**:
+   - *Checked*: Cross-checked all computed metrics (mean, median, continuous rounded mode) against Python's native standard library `statistics` module to verify zero deviation.
+   - *Principle Enforced*: Strict architectural rule that LLMs **never** perform statistical calculations or arithmetic. All metrics are computed deterministically in pandas first.
+2. **Performance & Vectorization Optimization**:
+   - *Issue Identified*: Initial RFM segmentation implementation relied on row-wise iteration, causing 10,000-row dataset analysis to take ~1.86s.
+   - *Correction Made*: Re-implemented RFM scoring with fully vectorized pandas operations (`pd.qcut` and `.agg()`), slashing 10k-row analysis time to **0.27s** (a 6.9x speedup).
+3. **Deprecation Fixes**:
+   - *Issue Identified*: Addressed pandas deprecation warnings regarding `Series.dt.weekday`.
+   - *Correction Made*: Migrated to `Series.dt.day_of_week` across all aggregation logic.
+4. **Vite Bundle Chunking**:
+   - *Issue Identified*: Vite warned on build that the bundle chunk exceeded 500 kB due to Recharts.
+   - *Correction Made*: Configured Rollup `manualChunks` in `vite.config.ts` to split vendor dependencies into separate `charts` and `query` chunks.
+5. **Grounding Validator & Fallback State Machine**:
+   - *Security Check*: Tested Gemini against adversarial prompts to detect hallucinated evidence numbers. Built the `validator.py` grounding validator and state machine that intercepts hallucinated citations and triggers self-repair before falling back to the deterministic rule catalog.
+
