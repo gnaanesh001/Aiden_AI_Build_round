@@ -40,9 +40,11 @@ import { RecommendationsResponse } from '../types';
 
 export async function fetchRecommendations(
   datasetId: string,
-  engine: 'ai' | 'rules' = 'rules'
+  engine: 'ai' | 'rules' = 'rules',
+  refresh: boolean = false
 ): Promise<RecommendationsResponse> {
-  const res = await fetch(`/api/datasets/${datasetId}/recommendations?engine=${engine}`);
+  const refreshQuery = refresh ? '&refresh=true' : '';
+  const res = await fetch(`/api/datasets/${datasetId}/recommendations?engine=${engine}${refreshQuery}`);
   if (!res.ok) {
     const data = await res.json();
     throw new Error(data.error?.message || 'Failed to fetch recommendations');

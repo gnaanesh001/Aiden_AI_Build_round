@@ -293,9 +293,14 @@ export function App() {
                       </div>
 
                       <button
-                        onClick={() => refetchRecs()}
+                        onClick={async () => {
+                          if (currentDatasetId) {
+                            await fetchRecommendations(currentDatasetId, engineMode, true);
+                            refetchRecs();
+                          }
+                        }}
                         className="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition-colors"
-                        title="Regenerate recommendations"
+                        title="Regenerate recommendations (bypasses cache)"
                       >
                         <RefreshCw size={14} className={loadingRecs ? 'animate-spin' : ''} />
                       </button>
