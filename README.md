@@ -46,15 +46,15 @@ CommunityConnect addresses this with a strict engineering principle:
 ## 2. Quick Start (Docker & Non-Docker)
 
 ### Setting Up Secrets
-Copy `.env.example` to `backend/.env`:
+Copy `.env.example` to `.env`:
 ```bash
-cp .env.example backend/.env
+cp .env.example .env
 ```
 *(Optional)* Add your Gemini API key:
 ```env
 GEMINI_API_KEY=your-gemini-api-key-here
 ```
-> **Note**: The application is **100% functional without an API key**. When no key is set, the system gracefully falls back to the deterministic rule engine and labels the status in the UI.
+> **Note**: The application is **100% functional without an API key**. When no key is set, the system gracefully falls back to the deterministic rule engine and labels the status in the UI. Environment variables are automatically discovered in both the root `.env` and `backend/.env`.
 
 ### Option A: Local Development (Recommended)
 
@@ -62,9 +62,11 @@ GEMINI_API_KEY=your-gemini-api-key-here
 ```bash
 # In your terminal
 cd backend
-# Active python venv (Python 3.11+)
-..\venv\Scripts\python.exe -m pip install -e ".[dev]"
-..\venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+# Install dependencies (Python 3.11+)
+pip install -e ".[dev]"
+# Start backend server
+uvicorn app.main:app --reload --port 8000
+# (Windows venv alternative: ..\venv\Scripts\uvicorn.exe app.main:app --reload --port 8000)
 ```
 Backend API will be running at `http://localhost:8000` (OpenAPI Swagger docs at `http://localhost:8000/docs`).
 
@@ -276,13 +278,14 @@ Run the complete test suite:
 ```bash
 # Run unit & integration tests
 cd backend
-..\venv\Scripts\pytest -v
+pytest -v
+# (Windows venv alternative: ..\venv\Scripts\pytest -v)
 
 # Run performance benchmark
-..\venv\Scripts\python.exe scripts/benchmark.py
+python scripts/benchmark.py
 
 # Run AI recommendation evaluation harness
-..\venv\Scripts\python.exe scripts/eval_recommendations.py
+python scripts/eval_recommendations.py
 ```
 
 ### Evaluation Harness Results (`scripts/eval_recommendations.py`)
